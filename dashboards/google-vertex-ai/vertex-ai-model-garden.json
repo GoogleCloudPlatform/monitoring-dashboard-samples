@@ -1656,6 +1656,231 @@
             }
           }
         }
+      },
+      {
+        "yPos": 163,
+        "height": 4,
+        "width": 48,
+        "widget": {
+          "title": "PayGo Throughput Thresholds & Usage",
+          "id": "",
+          "sectionHeader": {
+            "dividerBelow": false,
+            "subtitle": "PayGo (Standard and Priority) usage compared with the PayGo throughput threshold of each model. Traffic above the threshold is served opportunistically when spare shared capacity is available."
+          }
+        }
+      },
+      {
+        "yPos": 167,
+        "height": 18,
+        "width": 29,
+        "widget": {
+          "title": "PayGo token usage vs. PayGo limit (tokens per second)",
+          "id": "",
+          "xyChart": {
+            "chartOptions": {
+              "displayHorizontal": false,
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "legendTemplate": "Usage: ${resource.labels.model_user_id} (served as ${metric.labels.request_type_served})",
+                "minAlignmentPeriod": "60s",
+                "plotType": "LINE",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_SUM",
+                      "groupByFields": [
+                        "resource.label.\"model_user_id\"",
+                        "metric.label.\"request_type_served\""
+                      ],
+                      "perSeriesAligner": "ALIGN_RATE"
+                    },
+                    "filter": "metric.type=\"aiplatform.googleapis.com/publisher/online_serving/paygo_token_count\" resource.type=\"aiplatform.googleapis.com/PublisherModel\""
+                  }
+                }
+              },
+              {
+                "legendTemplate": "Limit: ${resource.labels.model_user_id} (${metric.labels.shared_request_type})",
+                "minAlignmentPeriod": "3600s",
+                "plotType": "LINE",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "3600s",
+                      "crossSeriesReducer": "REDUCE_MAX",
+                      "groupByFields": [
+                        "resource.label.\"model_user_id\"",
+                        "metric.label.\"shared_request_type\""
+                      ],
+                      "perSeriesAligner": "ALIGN_MAX"
+                    },
+                    "filter": "metric.type=\"aiplatform.googleapis.com/publisher/online_serving/paygo_limit\" resource.type=\"aiplatform.googleapis.com/PublisherModel\" metric.label.\"limit_unit\"=\"TPS\""
+                  }
+                }
+              }
+            ],
+            "thresholds": [],
+            "yAxis": {
+              "label": "Tokens per second",
+              "scale": "LINEAR"
+            }
+          }
+        }
+      },
+      {
+        "yPos": 167,
+        "xPos": 29,
+        "height": 18,
+        "width": 19,
+        "widget": {
+          "title": "",
+          "id": "",
+          "text": {
+            "content": "The [PayGo limit](https://cloud.google.com/vertex-ai/generative-ai/docs/quotas) is the throughput threshold of your project for a model, in tokens per second (TPS). Multiply by 60 for tokens per minute. The limit is written about once an hour.\n\nPayGo token usage is weighted by each model's burndown rate, so it can differ from the token counts above and from billed tokens.\n\nThese metrics are written with location `global` and have no `request_type` label. Leave the location and request type filters empty, and use the served type in each chart instead. Requests that are not PayGo, such as Provisioned Throughput served within the order, are not counted.",
+            "format": "MARKDOWN",
+            "style": {
+              "backgroundColor": "#FFFFFF",
+              "fontSize": "FS_LARGE",
+              "horizontalAlignment": "H_LEFT",
+              "padding": "P_EXTRA_SMALL",
+              "pointerLocation": "POINTER_LOCATION_UNSPECIFIED",
+              "textColor": "#212121",
+              "verticalAlignment": "V_TOP"
+            }
+          }
+        }
+      },
+      {
+        "yPos": 185,
+        "height": 18,
+        "width": 16,
+        "widget": {
+          "title": "PayGo token usage by requested and served type",
+          "id": "",
+          "xyChart": {
+            "chartOptions": {
+              "displayHorizontal": false,
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "legendTemplate": "${metric.labels.request_type_requested} served as ${metric.labels.request_type_served}",
+                "minAlignmentPeriod": "60s",
+                "plotType": "STACKED_AREA",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_SUM",
+                      "groupByFields": [
+                        "metric.label.\"request_type_requested\"",
+                        "metric.label.\"request_type_served\""
+                      ],
+                      "perSeriesAligner": "ALIGN_RATE"
+                    },
+                    "filter": "metric.type=\"aiplatform.googleapis.com/publisher/online_serving/paygo_token_count\" resource.type=\"aiplatform.googleapis.com/PublisherModel\""
+                  }
+                }
+              }
+            ],
+            "thresholds": [],
+            "yAxis": {
+              "label": "Tokens per second",
+              "scale": "LINEAR"
+            }
+          }
+        }
+      },
+      {
+        "yPos": 185,
+        "height": 18,
+        "width": 16,
+        "widget": {
+          "title": "PayGo requests by response code",
+          "id": "",
+          "xyChart": {
+            "chartOptions": {
+              "displayHorizontal": false,
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "legendTemplate": "${metric.labels.response_code} (${metric.labels.request_type_served})",
+                "minAlignmentPeriod": "60s",
+                "plotType": "STACKED_BAR",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_SUM",
+                      "groupByFields": [
+                        "metric.label.\"response_code\"",
+                        "metric.label.\"request_type_served\""
+                      ],
+                      "perSeriesAligner": "ALIGN_RATE"
+                    },
+                    "filter": "metric.type=\"aiplatform.googleapis.com/publisher/online_serving/paygo_request_count\" resource.type=\"aiplatform.googleapis.com/PublisherModel\""
+                  }
+                }
+              }
+            ],
+            "thresholds": [],
+            "yAxis": {
+              "label": "Requests per second",
+              "scale": "LINEAR"
+            }
+          }
+        },
+        "xPos": 16
+      },
+      {
+        "yPos": 185,
+        "height": 18,
+        "width": 16,
+        "widget": {
+          "title": "Throttled (429) PayGo requests by usage state",
+          "id": "",
+          "xyChart": {
+            "chartOptions": {
+              "displayHorizontal": false,
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "legendTemplate": "${metric.labels.usage_state}",
+                "minAlignmentPeriod": "60s",
+                "plotType": "STACKED_BAR",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_SUM",
+                      "groupByFields": [
+                        "metric.label.\"usage_state\""
+                      ],
+                      "perSeriesAligner": "ALIGN_RATE"
+                    },
+                    "filter": "metric.type=\"aiplatform.googleapis.com/publisher/online_serving/paygo_request_count\" resource.type=\"aiplatform.googleapis.com/PublisherModel\" metric.label.\"response_code\"=\"429\""
+                  }
+                }
+              }
+            ],
+            "thresholds": [],
+            "yAxis": {
+              "label": "Requests per second",
+              "scale": "LINEAR"
+            }
+          }
+        },
+        "xPos": 32
       }
     ]
   }
